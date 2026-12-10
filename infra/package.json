@@ -18,12 +18,12 @@
   },
   "dependencies": {
     "@mrgrain/cdk-esbuild": "^5.8.0",
-    "aws-cdk-lib": "^2.269.0",
+    "aws-cdk-lib": "^2.278.0",
     "constructs": "^10.8.0",
     "esbuild": "^0.28.2"
   },
   "devDependencies": {
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.2",
     "@types/node": "^26.6.1",
     "@vitest/coverage-v8": "^5.0.1",
     "aws-cdk": "^2.1141.0",
