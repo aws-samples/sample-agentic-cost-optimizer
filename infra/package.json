@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@mrgrain/cdk-esbuild": "^5.8.0",
-    "aws-cdk-lib": "^2.269.0",
+    "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.0",
     "esbuild": "^0.28.2"
   },
