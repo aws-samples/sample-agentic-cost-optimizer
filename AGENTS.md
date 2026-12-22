@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is archived and kept as a reference sample. It is an AI agent on Amazon Bedrock AgentCore that analyzes AWS Lambda functions and writes a cost optimization report to S3.
+An AI agent on Amazon Bedrock AgentCore that analyzes AWS Lambda functions and writes a cost optimization report to S3.
 
 ## Commands
 
@@ -36,9 +36,9 @@ Execution flow: EventBridge rule → Step Functions → Lambda `session_initiali
   - The analysis agent gets `use_aws`, `calculator`, `journal`, `storage` and the time tools.
   - The report agent gets only `storage` and `journal`.
 - **Session scoping through `invocation_state`.** The graph is invoked with `invocation_state={"session_id": ...}`. The `journal` and `storage` tools are `@tool(context=True)`, and they read the session ID from `tool_context.invocation_state`. S3 keys are `{session_id}/{filename}`, which isolates each run's files.
-- **Shared code across runtimes.** The Lambdas import `src.shared`, which is why `prepare-lambda` copies it into the Lambda asset. `src/shared/config.py` reads `S3_BUCKET_NAME`, `JOURNAL_TABLE_NAME`, `AWS_REGION` (default `us-east-1`), `MODEL_ID` and `TTL_DAYS`, and sets `BYPASS_TOOL_CONSENT=true`.
+- **Shared code across runtimes.** The Lambdas import `src.shared`, which is why `prepare-lambda` copies it into the Lambda asset. `src/shared/config.py` reads `S3_BUCKET_NAME`, `JOURNAL_TABLE_NAME`, `AWS_REGION` (default `us-east-1`), `MODEL_ID` and `TTL_DAYS`, and defaults `BYPASS_TOOL_CONSENT` to `true`.
 - **Runtime command.** `infra/lib/agent.ts` runs `opentelemetry-instrument src/agents/main.py` on `PYTHON_3_12`, using `aws-opentelemetry-distro` for AgentCore observability.
-- **Environment gating.** The CDK config enables the daily schedule and Online Evals only when `ENVIRONMENT=prod`. `ENABLE_EVALS` and `ENABLE_SCHEDULED_TRIGGER` override this.
+- **Environment gating.** `infra/bin/infra.ts` enables the daily schedule and Online Evals only when `ENVIRONMENT=prod`, and `ENABLE_EVALS` and `ENABLE_SCHEDULED_TRIGGER` override this. The manual EventBridge trigger rule is not deployed in prod, so `make trigger-workflow` has no effect there.
 
 ## Gotchas
 
