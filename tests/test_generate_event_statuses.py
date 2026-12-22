@@ -42,3 +42,20 @@ def test_main_mirrors_every_real_event_status(tmp_path, monkeypatch):
     for name, value in expected.items():
         assert f"{name}: '{value}'," in content
     assert "GENERATED FILE" in content
+
+
+def test_script_runs_without_third_party_packages(tmp_path):
+    """prebuild calls bare `python3`, so the script must not pull in boto3 via src/shared/__init__.py."""
+    import subprocess
+    import sys
+
+    output_path = tmp_path / "event-statuses.ts"
+    check = (
+        "import runpy, sys; "
+        f"sys.argv = ['generate-event-statuses.py', {str(output_path)!r}]; "
+        f"runpy.run_path({str(SCRIPT_PATH)!r}, run_name='__main__'); "
+        "assert 'boto3' not in sys.modules, 'generator imported boto3'"
+    )
+    subprocess.run([sys.executable, "-I", "-c", check], check=True)
+
+    assert "AGENT_BACKGROUND_TASK_COMPLETED" in output_path.read_text()

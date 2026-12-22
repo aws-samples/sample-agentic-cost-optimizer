@@ -9,13 +9,20 @@ Functions workflow (infra/lib/workflow.ts) can't drift from the Python
 values that actually get written to DynamoDB.
 """
 
+import importlib.util
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT))
+EVENT_STATUSES_PATH = REPO_ROOT / "src" / "shared" / "event_statuses.py"
 
-from src.shared.event_statuses import EventStatus  # noqa: E402
+# Load the module by file path rather than `from src.shared.event_statuses import ...`.
+# Importing through the package runs src/shared/__init__.py, which imports boto3, so
+# prebuild would fail on any python3 that lacks boto3.
+_spec = importlib.util.spec_from_file_location("event_statuses", EVENT_STATUSES_PATH)
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+EventStatus = _module.EventStatus
 
 HEADER = """// GENERATED FILE — do not edit by hand.
 // Source of truth: src/shared/event_statuses.py
