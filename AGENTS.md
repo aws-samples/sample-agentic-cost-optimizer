@@ -18,10 +18,11 @@ An AI agent on Amazon Bedrock AgentCore that analyzes AWS Lambda functions and w
 
 `npm run build`, `npm test`, `synth` and `deploy` in `infra/` all run the `prebuild` hook first, which:
 
+- generates `infra/constants/event-statuses.ts`;
 - runs `scripts/build-deployment-package.sh`, which exports the `agents` group from `uv.lock` and installs aarch64 manylinux wheels into `infra/dist/build-agent/`, so it needs `uv` and network access;
 - copies `infra/lambda/*.py` and `src/shared/` into `infra/dist/build-lambda/`.
 
-The CDK stack reads both directories as assets. A single vitest run therefore needs `infra/dist/` from an earlier build.
+The CDK stack reads both `dist/` directories as assets, and `workflow.ts` imports the generated file. A single vitest run therefore needs an earlier build.
 
 PR titles must follow Conventional Commits, because the Semantic PR check enforces it.
 
@@ -31,7 +32,7 @@ Execution flow: EventBridge rule → Step Functions → Lambda `session_initiali
 
 - **Fire-and-forget invoke.** `invoke` in `src/agents/main.py` starts `background_task` with `asyncio.create_task` and returns at once, so the Lambda never waits out the agent's runtime. The `@app.async_task` decorator keeps the AgentCore session `HEALTHY_BUSY` until the task finishes.
 - **Completion signal is the DynamoDB journal, not the invoke response.** The state machine in `infra/lib/workflow.ts` waits 10 s, queries the journal table for the session, and branches on `AGENT_BACKGROUND_TASK_COMPLETED` or `AGENT_BACKGROUND_TASK_FAILED`. Every failure path in the agent must call `record_event(...FAILED)`, or the workflow polls until its 60-minute timeout.
-- **Event statuses are defined twice:** in Python at `src/shared/event_statuses.py`, and in TypeScript at `infra/constants/event-statuses.ts`, which holds only the statuses Step Functions polls for. Keep them in sync by hand.
+- **Event statuses have one source of truth:** `src/shared/event_statuses.py`. `scripts/generate-event-statuses.py` generates `infra/constants/event-statuses.ts` from it during `prebuild`. The generated file is gitignored, so don't edit it; change the Python file and rebuild.
 - **Two-agent graph.** The `analysis` agent feeds the `report` agent through `strands.multiagent.GraphBuilder`, with a 900 s execution timeout. Prompts live in `src/agents/analysis_prompt.md` and `src/agents/report_prompt.md`.
   - The analysis agent gets `use_aws`, `calculator`, `journal`, `storage` and the time tools.
   - The report agent gets only `storage` and `journal`.
