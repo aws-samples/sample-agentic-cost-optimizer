@@ -40,8 +40,10 @@ def render(statuses: dict[str, str]) -> str:
 
 
 def main() -> None:
+    if len(sys.argv) != 2:
+        sys.exit("Usage: generate-event-statuses.py <output-path>")
     output_path = Path(sys.argv[1])
-    statuses = {name: value for name, value in vars(EventStatus).items() if not name.startswith("_")}
+    statuses = {name: value for name, value in vars(EventStatus).items() if name.isupper() and isinstance(value, str)}
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(render(statuses))
 

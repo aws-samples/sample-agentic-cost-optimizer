@@ -59,3 +59,21 @@ def test_script_runs_without_third_party_packages(tmp_path):
     subprocess.run([sys.executable, "-I", "-c", check], check=True)
 
     assert "AGENT_BACKGROUND_TASK_COMPLETED" in output_path.read_text()
+
+
+def test_main_skips_non_string_and_non_constant_attributes(tmp_path, monkeypatch):
+    class FakeStatus:
+        DONE = "DONE"
+        TERMINAL = {"DONE"}
+        helper_value = "x"
+
+    output_path = tmp_path / "event-statuses.ts"
+    monkeypatch.setattr(generate_event_statuses, "EventStatus", FakeStatus)
+    monkeypatch.setattr("sys.argv", ["generate-event-statuses.py", str(output_path)])
+
+    generate_event_statuses.main()
+
+    content = output_path.read_text()
+    assert "DONE: 'DONE'," in content
+    assert "TERMINAL" not in content
+    assert "helper_value" not in content

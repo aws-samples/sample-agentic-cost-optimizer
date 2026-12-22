@@ -112,5 +112,5 @@ trigger-workflow:
 
 clean:
 	rm -rf .venv .pytest_cache __pycache__ */__pycache__ *.pyc .ruff_cache .build dist
-	rm -rf infra/node_modules infra/cdk.out infra/dist
+	rm -rf infra/node_modules infra/cdk.out infra/dist infra/constants/event-statuses.ts
 	@echo "Cleaned."
