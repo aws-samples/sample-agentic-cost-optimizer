@@ -1,7 +1,9 @@
 # Sample Agentic Cost Optimizer
 
-> [!NOTE]
-> This is a sample project and work in progress. Use it as a reference for building AI agents with Amazon Bedrock Agent Core.
+> [!WARNING]
+> **Retired on 22 December 2026 and no longer maintained.** Dependencies and the default model ID are not updated. Update them before you deploy.
+>
+> Alternatives: [AWS Compute Optimizer](https://docs.aws.amazon.com/compute-optimizer/latest/ug/view-lambda-recommendations.html) for Lambda right-sizing, and [Amazon Bedrock AgentCore samples](https://github.com/awslabs/amazon-bedrock-agentcore-samples) for agent patterns.
 
 An AI agent that analyzes your AWS Lambda functions and generates cost optimization reports. It discovers AWS Lambda resources, collects metrics, identifies savings opportunities, and produces detailed recommendations.
 
